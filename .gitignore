@@ -1,0 +1,47 @@
+# --- Özel / Hassas Dosyalar ---
+.env
+*.env
+*.pem
+*.key
+
+# --- Maven / Build Çıktıları ---
+target/
+build/
+.mvn/wrapper/maven-wrapper.jar
+!.mvn/wrapper/maven-wrapper.properties
+
+# --- Proje içi Loglar ve Dokümanlar ---
+HELP.md
+*.log
+
+# --- STS / Eclipse ---
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+# --- IntelliJ IDEA ---
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# --- VS Code ---
+.vscode/
+
+# --- NetBeans ---
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+# --- İşletim Sistemi Dosyaları ---
+.DS_Store
+Thumbs.db
+
+node_modules/
+frontend/node_modules/

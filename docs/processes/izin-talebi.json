@@ -1,0 +1,76 @@
+{
+  "processKey": "izin-talebi",
+  "processName": "Çalışan İzin Talebi Süreci",
+  "version": 1,
+  "startNode": "izin_talebi_baslat",
+  "formSchema": [
+    {
+      "key": "gunSayisi",
+      "type": "NUMBER",
+      "label": "Gün Sayısı",
+      "required": true
+    },
+    {
+      "key": "izinturu",
+      "type": "SELECT",
+      "label": "İzin Türü",
+      "options": ["Yıllık", "Mazeret"],
+      "required": true
+    },
+    {
+      "key": "aciklama",
+      "type": "TEXT",
+      "label": "Açıklama",
+      "required": false
+    }
+  ]
+,
+  "nodes": {
+    "izin_talebi_baslat": {
+      "type": "START",
+      "nextNode": "yonetici_onay_gorevi"
+    },
+    "yonetici_onay_gorevi": {
+      "type": "USER_TASK",
+      "name": "Yönetici Onayı",
+      "assigneeRoleTemplate": "MANAGER:{department}",
+      "transitions": [
+        { "condition": "variables.approved == false", "nextNode": "log_red" },
+        { "condition": "variables.approved == true", "nextNode": "gun_sayisi_kontrol" }
+      ]
+    },
+    "gun_sayisi_kontrol": {
+      "type": "EXCLUSIVE_GATEWAY",
+      "transitions": [
+        { "condition": "variables.gunSayisi > 5", "nextNode": "ik_onay_gorevi" },
+        { "condition": "variables.gunSayisi <= 5", "nextNode": "log_onay" }
+      ]
+    },
+    "ik_onay_gorevi": {
+      "type": "USER_TASK",
+      "name": "İK Onayı",
+      "defaultAssigneeRole": "HR",
+      "transitions": [
+        { "condition": "variables.approved == false", "nextNode": "log_red" },
+        { "condition": "variables.approved == true", "nextNode": "log_onay" }
+      ]
+    },
+    "log_onay": {
+      "type": "SERVICE_TASK",
+      "action": "WEBHOOK_CALLBACK",
+      "webhookUrl": "https://webhook.site/6989d3d0-fc46-4a73-a58b-1ae9b57d0cbc",
+      "message": "İş akışı başarıyla onaylandı ve tamamlandı.",
+      "nextNode": "surec_bitti"
+    },
+    "log_red": {
+      "type": "SERVICE_TASK",
+      "action": "WEBHOOK_CALLBACK",
+      "webhookUrl": "https://webhook.site/6989d3d0-fc46-4a73-a58b-1ae9b57d0cbc",
+      "message": "İş akışı adımların birinde reddedildi ve sonlandırıldı.",
+      "nextNode": "surec_bitti"
+    },
+    "surec_bitti": {
+      "type": "END"
+    }
+  }
+}

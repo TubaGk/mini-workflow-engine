@@ -1,0 +1,74 @@
+{
+  "processKey": "masraf-onayi",
+  "processName": "Şirket İçi Masraf Harcaması Onay Süreci",
+  "startNode": "masraf_talebi_baslat",
+  "formSchema": [
+    {
+      "key": "tutar",
+      "type": "NUMBER",
+      "label": "Masraf Tutarı",
+      "required": true
+    },
+    {
+      "key": "kategori",
+      "type": "SELECT",
+      "label": "Kategori",
+      "options": ["Yol", "Yemek", "Malzeme"],
+      "required": true
+    },
+    {
+      "key": "aciklama",
+      "type": "TEXT",
+      "label": "Açıklama",
+      "required": true
+    }
+  ],
+  "nodes": {
+    "masraf_talebi_baslat": {
+      "type": "START",
+      "nextNode": "departman_muduru_onayi"
+    },
+    "departman_muduru_onayi": {
+      "type": "USER_TASK",
+      "name": "Departman Müdürü Onayı",
+      "assigneeRoleTemplate": "MANAGER:{department}",
+      "transitions": [
+        { "condition": "variables.approved == false", "nextNode": "log_red" },
+        { "condition": "variables.approved == true", "nextNode": "tutar_kontrol" }
+      ]
+    },
+    "tutar_kontrol": {
+      "type": "EXCLUSIVE_GATEWAY",
+      "transitions": [
+        { "condition": "variables.tutar > 10000", "nextNode": "cfo_onay_gorevi" },
+        { "condition": "variables.tutar <= 10000", "nextNode": "log_onay" }
+      ]
+    },
+    "cfo_onay_gorevi": {
+      "type": "USER_TASK",
+      "name": "CFO Onayı",
+      "defaultAssigneeRole": "CFO",
+      "transitions": [
+        { "condition": "variables.approved == false", "nextNode": "log_red" },
+        { "condition": "variables.approved == true", "nextNode": "log_onay" }
+      ]
+    },
+    "log_onay": {
+      "type": "SERVICE_TASK",
+      "action": "WEBHOOK_CALLBACK",
+      "webhookUrl": "https://webhook.site/6989d3d0-fc46-4a73-a58b-1ae9b57d0cbc",
+      "message": "İş akışı başarıyla onaylandı ve tamamlandı.",
+      "nextNode": "surec_bitti"
+    },
+    "log_red": {
+      "type": "SERVICE_TASK",
+      "action": "WEBHOOK_CALLBACK",
+      "webhookUrl": "https://webhook.site/6989d3d0-fc46-4a73-a58b-1ae9b57d0cbc",
+      "message": "İş akışı adımların birinde reddedildi ve sonlandırıldı.",
+      "nextNode": "surec_bitti"
+    },
+    "surec_bitti": {
+      "type": "END"
+    }
+  }
+}

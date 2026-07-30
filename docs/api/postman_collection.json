@@ -1,0 +1,417 @@
+{
+  "info": {
+    "_postman_id": "6dda31a0-945d-416e-a6db-30b24456be65",
+    "name": "Mini Süreç Motoru",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "37775275"
+  },
+  "item": [
+    {
+      "name": "/definitions",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-User-Id",
+            "value": "Tuba",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"processKey\": \"izin-talebi\",\r\n  \"processName\": \"Çalışan İzin Talebi Süreci\",\r\n  \"version\": 1,\r\n  \"startNode\": \"izin_talebi_baslat\",\r\n  \"formSchema\": [\r\n    {\r\n      \"key\": \"gunSayisi\",\r\n      \"type\": \"NUMBER\",\r\n      \"label\": \"Gün Sayısı\",\r\n      \"required\": true\r\n    },\r\n    {\r\n      \"key\": \"izinturu\",\r\n      \"type\": \"SELECT\",\r\n      \"label\": \"İzin Türü\",\r\n      \"options\": [\"Yıllık\", \"Mazeret\"],\r\n      \"required\": true\r\n    },\r\n    {\r\n      \"key\": \"aciklama\",\r\n      \"type\": \"TEXT\",\r\n      \"label\": \"Açıklama\",\r\n      \"required\": false\r\n    }\r\n  ]\r\n,\r\n  \"nodes\": {\r\n    \"izin_talebi_baslat\": {\r\n      \"type\": \"START\",\r\n      \"nextNode\": \"yonetici_onay_gorevi\"\r\n    },\r\n    \"yonetici_onay_gorevi\": {\r\n      \"type\": \"USER_TASK\",\r\n      \"name\": \"Yönetici Onayı\",\r\n      \"assigneeRoleTemplate\": \"MANAGER:{department}\",\r\n      \"transitions\": [\r\n        { \"condition\": \"variables.approved == false\", \"nextNode\": \"log_red\" },\r\n        { \"condition\": \"variables.approved == true\", \"nextNode\": \"gun_sayisi_kontrol\" }\r\n      ]\r\n    },\r\n    \"gun_sayisi_kontrol\": {\r\n      \"type\": \"EXCLUSIVE_GATEWAY\",\r\n      \"transitions\": [\r\n        { \"condition\": \"variables.gunSayisi > 15\", \"nextNode\": \"ik_onay_gorevi\" },\r\n        { \"condition\": \"variables.gunSayisi <= 15\", \"nextNode\": \"log_onay\" }\r\n      ]\r\n    },\r\n    \"ik_onay_gorevi\": {\r\n      \"type\": \"USER_TASK\",\r\n      \"name\": \"İK Onayı\",\r\n      \"defaultAssigneeRole\": \"HR\",\r\n      \"transitions\": [\r\n        { \"condition\": \"variables.approved == false\", \"nextNode\": \"log_red\" },\r\n        { \"condition\": \"variables.approved == true\", \"nextNode\": \"log_onay\" }\r\n      ]\r\n    },\r\n    \"log_onay\": {\r\n      \"type\": \"SERVICE_TASK\",\r\n      \"action\": \"WEBHOOK_CALLBACK\",\r\n      \"webhookUrl\": \"https://webhook.site/6989d3d0-fc46-4a73-a58b-1ae9b57d0cbc\",\r\n      \"message\": \"İş akışı başarıyla onaylandı ve tamamlandı.\",\r\n      \"nextNode\": \"surec_bitti\"\r\n    },\r\n    \"log_red\": {\r\n      \"type\": \"SERVICE_TASK\",\r\n      \"action\": \"WEBHOOK_CALLBACK\",\r\n      \"webhookUrl\": \"https://webhook.site/6989d3d0-fc46-4a73-a58b-1ae9b57d0cbc\",\r\n      \"message\": \"İş akışı adımların birinde reddedildi ve sonlandırıldı.\",\r\n      \"nextNode\": \"surec_bitti\"\r\n    },\r\n    \"surec_bitti\": {\r\n      \"type\": \"END\"\r\n    }\r\n  }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/definitions",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "definitions"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "/definitions",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/definitions",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "definitions"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "/instances/izin-talebi/start",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-User-Id",
+            "value": "emp_a",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"startedBy\": \"tuba\",\r\n  \"variables\": {\r\n    \"gunSayisi\": 7,\r\n    \"izinTuru\": \"Mazeret\",\r\n    \"aciklama\": \"Acil durum izni\",\r\n    \"department\": \"A\",\r\n    \"starterRole\": \"EMPLOYEE\"\r\n  }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/instances/izin-talebi/start",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "instances",
+            "izin-talebi",
+            "start"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "/instances/id",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/instances/57678f4e-bc2a-40c3-b23b-b38a0dc7f033",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "instances",
+            "57678f4e-bc2a-40c3-b23b-b38a0dc7f033"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "/instances",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/instances",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "instances"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "/instances/id/variables",
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"startedBy\": \"mehtmet_yilmaz\",\r\n  \"variables\": {\r\n    \"gunSayisi\": 7,\r\n    \"neden\": \"Yıllık İzin Kullanımı\"\r\n  }\r\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/instances/57678f4e-bc2a-40c3-b23b-b38a0dc7f033/variables",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "instances",
+            "57678f4e-bc2a-40c3-b23b-b38a0dc7f033",
+            "variables"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "/instances/id/history",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/instances/57678f4e-bc2a-40c3-b23b-b38a0dc7f033/history",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "instances",
+            "57678f4e-bc2a-40c3-b23b-b38a0dc7f033",
+            "history"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "/instances/id/suspend",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"startedBy\": \"mehtmet_yilmaz\",\r\n  \"variables\": {\r\n    \"gunSayisi\": 7,\r\n    \"neden\": \"Yıllık İzin Kullanımı\"\r\n  }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/instances/57678f4e-bc2a-40c3-b23b-b38a0dc7f033/suspend",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "instances",
+            "57678f4e-bc2a-40c3-b23b-b38a0dc7f033",
+            "suspend"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "/instances/id/resume",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"startedBy\": \"mehtmet_yilmaz\",\r\n  \"variables\": {\r\n    \"gunSayisi\": 7,\r\n    \"neden\": \"Yıllık İzin Kullanımı\"\r\n  }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/instances/57678f4e-bc2a-40c3-b23b-b38a0dc7f033/resume",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "instances",
+            "57678f4e-bc2a-40c3-b23b-b38a0dc7f033",
+            "resume"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "/instances/id",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/instances/05f8deac-8134-4ea1-a036-1cd1d55b43ae?reason=işten ayrıldı",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "instances",
+            "05f8deac-8134-4ea1-a036-1cd1d55b43ae"
+          ],
+          "query": [
+            {
+              "key": "reason",
+              "value": "işten ayrıldı"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "/tasks/id/complete --- manager",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"completedBy\": \"Tuba-mn\",\r\n  \"variables\": {\r\n    \"approved\": true\r\n  }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/tasks/6db882b8-a33c-4d28-b063-9c7d04c8339f/complete",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "tasks",
+            "6db882b8-a33c-4d28-b063-9c7d04c8339f",
+            "complete"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "/tasks?assignee=MANAGER",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/tasks?assignee=HR",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "tasks"
+          ],
+          "query": [
+            {
+              "key": "X-User-Id",
+              "value": "hr1",
+              "disabled": true
+            },
+            {
+              "key": "assignee",
+              "value": "HR"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "/tasks/id/claim",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-User-Id",
+            "value": "hr1",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/tasks/255adf49-f98a-45ec-990f-dec1fd07ebc8/claim",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "tasks",
+            "255adf49-f98a-45ec-990f-dec1fd07ebc8",
+            "claim"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "/tasks/id/unclaim",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-User-Id",
+            "value": "hr1",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/tasks/255adf49-f98a-45ec-990f-dec1fd07ebc8/unclaim",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "tasks",
+            "255adf49-f98a-45ec-990f-dec1fd07ebc8",
+            "unclaim"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "/api/auth/login",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"username\": \"ahmet\",\r\n  \"password\": \"12345\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/auth/login",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}

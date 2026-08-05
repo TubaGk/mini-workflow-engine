@@ -18,9 +18,15 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(InvalidTaskStateException.class)
-    @ResponseStatus(HttpStatus.CONFLICT)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ErrorResponse handleInvalidTaskState(InvalidTaskStateException ex) {
         return new ErrorResponse("INVALID_TASK_STATE", ex.getMessage());
+    }
+
+    @ExceptionHandler(TaskConcurrencyConflictException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ErrorResponse handleTaskConcurrencyConflict(TaskConcurrencyConflictException ex) {
+        return new ErrorResponse("CONCURRENCY_CONFLICT", ex.getMessage());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -29,6 +35,7 @@ public class GlobalExceptionHandler {
         String errorMessage = ex.getBindingResult().getFieldErrors().get(0).getDefaultMessage();
         return new ErrorResponse("INVALID_INPUT_FORMAT", errorMessage);
     }
+
     @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
     public ErrorResponse handleOptimisticLocking(ObjectOptimisticLockingFailureException ex) {

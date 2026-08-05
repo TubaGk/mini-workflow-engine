@@ -2,6 +2,7 @@ package com.workflow.engine.service;
 
 import com.workflow.engine.exception.InvalidTaskStateException;
 import com.workflow.engine.exception.ResourceNotFoundException;
+import com.workflow.engine.exception.TaskConcurrencyConflictException;
 import com.workflow.engine.model.ExecutionHistory;
 import com.workflow.engine.model.ProcessInstance;
 import com.workflow.engine.model.Task;
@@ -190,9 +191,10 @@ public class WorkflowEngineService {
             taskRepository.saveAndFlush(task);
         } catch (OptimisticLockingFailureException ex) {
             log.error("[OPTIMISTIC LOCKING ERROR] Eşzamanlı görev tamamlama çakışması! Task ID: {}", taskId);
-            throw new InvalidTaskStateException(
-                    "Bu görev, siz işlemi tamamlarken başka bir kullanıcı tarafından eşzamanlı olarak tamamlanmış. " +
-                            "Lütfen görev listenizi yenileyip tekrar deneyin.");
+            throw new TaskConcurrencyConflictException(
+                    "Bu görev siz işlemi tamamlarken başka bir kullanıcı tarafından eşzamanlı olarak tamamlanmış. " +
+                            "Lütfen görev listenizi yenileyip tekrar deneyin."
+            );
         }
 
         if (incomingVariables != null) {
